@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "start": "node --experimental-strip-types server.ts",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "type-check": "tsc -b",
