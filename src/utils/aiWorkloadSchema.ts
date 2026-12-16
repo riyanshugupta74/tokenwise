@@ -24,15 +24,15 @@ export const QualityRequirementSchema = z.enum(['Basic', 'Balanced', 'High']);
 export const ExtractedWorkloadSchema = z.object({
   label: z.string().min(1).max(120),
   provider: SupportedProviderSchema,
-  modelId: z.string().nullable(),
-  requestsPerMonth: z.number().int().positive().nullable(),
-  avgInputTokens: z.number().int().positive().nullable(),
-  avgOutputTokens: z.number().int().positive().nullable(),
-  taskType: TaskTypeSchema,
-  qualityRequirement: QualityRequirementSchema,
-  repeatedPrefixPct: z.number().min(0).max(100).nullable(),
-  batchEligiblePct: z.number().min(0).max(100).nullable(),
-  inferredFields: z.array(z.string()),
+  modelId: z.string().nullable().optional().default(null),
+  requestsPerMonth: z.number().int().positive().nullable().optional().default(null),
+  avgInputTokens: z.number().int().positive().nullable().optional().default(null),
+  avgOutputTokens: z.number().int().positive().nullable().optional().default(null),
+  taskType: TaskTypeSchema.optional().default('Other'),
+  qualityRequirement: QualityRequirementSchema.optional().default('Balanced'),
+  repeatedPrefixPct: z.number().min(0).max(100).nullable().optional().default(null),
+  batchEligiblePct: z.number().min(0).max(100).nullable().optional().default(null),
+  inferredFields: z.array(z.string()).optional().default([]),
 });
 
 export const ParsedWorkloadsResponseSchema = z.object({
