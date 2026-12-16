@@ -91,6 +91,10 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
+  const isUuid =
+    typeof reportId === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(reportId);
+
   // Store lead in Supabase
   const { data: leadRow, error: dbError } = await supabase
     .from('leads')
@@ -99,7 +103,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       company_name: companyName || null,
       role: jobRole || null,
       monthly_spend_range: monthlySpendRange || null,
-      report_id: reportId || null,
+      report_id: isUuid ? reportId : null,
     })
     .select('id')
     .single();
