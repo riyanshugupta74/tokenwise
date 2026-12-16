@@ -63,10 +63,32 @@ function createApiRes(res: http.ServerResponse) {
   };
 }
 
+const ALLOWED_ORIGINS = new Set([
+  'https://tokenwisellm-uaws.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:3000',
+]);
+
+function setCorsHeaders(req: http.IncomingMessage, res: http.ServerResponse) {
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+}
+
 const server = http.createServer(async (req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
 
   if (urlPath === '/api/ai/parse-workloads' || urlPath === '/api/leads') {
+    setCorsHeaders(req, res);
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
     try {
       const body = req.method === 'POST' ? await readJsonBody(req) : {};
       const apiReq = {

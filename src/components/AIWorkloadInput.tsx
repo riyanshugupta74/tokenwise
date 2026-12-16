@@ -44,7 +44,8 @@ export function AIWorkloadInput({ onAddExtracted }: AIWorkloadInputProps) {
     setIsExtracting(true);
 
     try {
-      const response = await fetch('/api/ai/parse-workloads', {
+      const apiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '';
+      const response = await fetch(`${apiBase}/api/ai/parse-workloads`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ description: prompt }),
