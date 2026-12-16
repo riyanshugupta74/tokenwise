@@ -110,7 +110,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   try {
     const ai = new GoogleGenAI({ apiKey });
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15_000);
+    const timeout = setTimeout(() => controller.abort(), 30_000);
 
     const response = await ai.models.generateContent({
       model: 'gemini-3.5-flash-lite',
@@ -140,8 +140,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       });
     }
 
-    const validated = ParsedWorkloadsResponseSchema.safeParse(parsedJson);
+    const normalizedJson = Array.isArray(parsedJson)
+      ? { workloads: parsedJson, clarificationQuestions: [] }
+      : parsedJson;
+
+    const validated = ParsedWorkloadsResponseSchema.safeParse(normalizedJson);
     if (!validated.success) {
+      console.error('Zod validation failed:', JSON.stringify(validated.error.flatten()), 'raw:', text);
       return res.status(422).json({
         error: 'AI response failed schema validation.',
         details: validated.error.flatten(),
