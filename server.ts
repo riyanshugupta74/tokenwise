@@ -5,6 +5,7 @@ import leadsHandler from './api/leads.ts';
 const PORT = Number(process.env.PORT) || 3000;
 
 const ALLOWED_ORIGINS = new Set([
+  'https://tokenwise-orcin.vercel.app',
   'https://tokenwisellm-uaws.vercel.app',
   'http://localhost:5173',
   'http://localhost:3000',
