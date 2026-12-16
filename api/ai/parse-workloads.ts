@@ -140,9 +140,26 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       });
     }
 
-    const normalizedJson = Array.isArray(parsedJson)
-      ? { workloads: parsedJson, clarificationQuestions: [] }
-      : parsedJson;
+    const rawList = Array.isArray(parsedJson)
+      ? parsedJson
+      : (parsedJson as { workloads?: unknown[] })?.workloads ?? [];
+
+    const mappedWorkloads = rawList.map((item: unknown) => {
+      const obj = (item ?? {}) as Record<string, unknown>;
+      return {
+        ...obj,
+        label: obj.label ?? obj.taskName ?? obj.name ?? 'AI Workload',
+        modelId: obj.modelId ?? obj.modelName ?? obj.model ?? null,
+        requestsPerMonth: obj.requestsPerMonth ?? obj.monthlyRequests ?? null,
+      };
+    });
+
+    const normalizedJson = {
+      workloads: mappedWorkloads,
+      clarificationQuestions: Array.isArray(parsedJson)
+        ? []
+        : ((parsedJson as { clarificationQuestions?: unknown[] })?.clarificationQuestions ?? []),
+    };
 
     const validated = ParsedWorkloadsResponseSchema.safeParse(normalizedJson);
     if (!validated.success) {
