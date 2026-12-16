@@ -1,0 +1,17 @@
+import { z } from 'zod';
+
+export const LeadCaptureSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email('Please enter a valid work email address.')
+    .max(254),
+  companyName: z.string().trim().max(120).optional().or(z.literal('')),
+  jobRole: z.string().trim().max(100).optional().or(z.literal('')),
+  monthlySpendRange: z.string().trim().max(50).optional().or(z.literal('')),
+  reportId: z.string().trim().max(100).optional().or(z.literal('')),
+  origin: z.string().url().optional(),
+});
+
+export type LeadCaptureInput = z.infer<typeof LeadCaptureSchema>;
