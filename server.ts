@@ -1,24 +1,24 @@
 import http from 'node:http';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import aiHandler from './api/ai/parse-workloads.ts';
 import leadsHandler from './api/leads.ts';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DIST_DIR = path.join(__dirname, 'dist');
 const PORT = Number(process.env.PORT) || 3000;
 
-const MIME_TYPES: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.ico': 'image/x-icon',
-};
+const ALLOWED_ORIGINS = new Set([
+  'https://tokenwisellm-uaws.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:3000',
+]);
+
+function setCorsHeaders(req: http.IncomingMessage, res: http.ServerResponse) {
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+}
 
 function readJsonBody(req: http.IncomingMessage): Promise<unknown> {
   return new Promise((resolve, reject) => {
@@ -63,32 +63,23 @@ function createApiRes(res: http.ServerResponse) {
   };
 }
 
-const ALLOWED_ORIGINS = new Set([
-  'https://tokenwisellm-uaws.vercel.app',
-  'http://localhost:5173',
-  'http://localhost:3000',
-]);
-
-function setCorsHeaders(req: http.IncomingMessage, res: http.ServerResponse) {
-  const origin = req.headers.origin;
-  if (origin && ALLOWED_ORIGINS.has(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Vary', 'Origin');
-  }
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-}
-
 const server = http.createServer(async (req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
+  setCorsHeaders(req, res);
+
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+
+  if (urlPath === '/' && req.method === 'GET') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ status: 'ok', service: 'tokenwise-api' }));
+    return;
+  }
 
   if (urlPath === '/api/ai/parse-workloads' || urlPath === '/api/leads') {
-    setCorsHeaders(req, res);
-    if (req.method === 'OPTIONS') {
-      res.writeHead(204);
-      res.end();
-      return;
-    }
     try {
       const body = req.method === 'POST' ? await readJsonBody(req) : {};
       const apiReq = {
@@ -111,22 +102,10 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Serve static files from dist/ with SPA fallback
-  const safePath = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, '');
-  let filePath = path.join(DIST_DIR, safePath === '/' ? 'index.html' : safePath);
-  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    filePath = path.join(DIST_DIR, 'index.html');
-  }
-
-  const ext = path.extname(filePath);
-  res.writeHead(200, {
-    'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-    'X-Content-Type-Options': 'nosniff',
-    'X-Frame-Options': 'DENY',
-  });
-  fs.createReadStream(filePath).pipe(res);
+  res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify({ error: 'Not found' }));
 });
 
 server.listen(PORT, () => {
-  console.log(`TokenWise server running on port ${PORT}`);
+  console.log(`TokenWise API server running on port ${PORT}`);
 });

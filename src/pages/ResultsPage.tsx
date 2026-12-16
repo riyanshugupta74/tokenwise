@@ -45,7 +45,7 @@ export function ResultsPage() {
     setLeadSubmitting(true);
 
     try {
-      const apiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '';
+      const apiBase = (import.meta.env.VITE_API_URL as string | undefined) || '';
       const response = await fetch(`${apiBase}/api/leads`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
