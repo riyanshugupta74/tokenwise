@@ -113,7 +113,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const timeout = setTimeout(() => controller.abort(), 15_000);
 
     const response = await ai.models.generateContent({
-      model: 'gemini-2.0-flash',
+      model: 'gemini-3.5-flash-lite',
       contents: `Extract workloads from this description:\n\n${sanitizedDescription}`,
       config: {
         systemInstruction: SYSTEM_PROMPT,
@@ -151,6 +151,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(200).json(validated.data);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown AI error';
+    console.error('Gemini API error:', message);
     if (message.includes('429') || message.toLowerCase().includes('rate')) {
       return res.status(429).json({
         error: 'Gemini API rate limit reached. Please retry shortly.',
