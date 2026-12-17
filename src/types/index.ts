@@ -106,6 +106,7 @@ export interface AnalysisResult {
 
 export interface LeadCaptureData {
   email: string;
+  phone?: string;
   companyName?: string;
   jobRole?: string;
   monthlySpendRange?: string;

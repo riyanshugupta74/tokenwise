@@ -9,10 +9,12 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { AIWorkloadInput } from '../components/AIWorkloadInput';
+import { MergeWorkloadModal } from '../components/MergeWorkloadModal';
 import { WorkloadForm } from '../components/WorkloadForm';
 import { DEFAULT_WORKLOAD_LINE, SAMPLE_WORKLOADS } from '../data/mockModels';
 import type { WorkloadLine } from '../types';
 import { runCostAnalysis } from '../utils/costEngine';
+import { findSimilarWorkload, type DuplicateMatch } from '../utils/duplicateDetection';
 import { saveReport, saveWorkload } from '../services/database';
 
 const STORAGE_KEY = 'tokenwise_workloads_v1';
@@ -40,6 +42,9 @@ export function AnalyzePage() {
   const [formBannerError, setFormBannerError] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [pendingDuplicate, setPendingDuplicate] = useState<DuplicateMatch | null>(null);
+  const [queuedExtracted, setQueuedExtracted] = useState<WorkloadLine[]>([]);
+  const [isMergeModalOpen, setIsMergeModalOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -123,9 +128,60 @@ export function AnalyzePage() {
     setConfirmClear(false);
   };
 
-  const handleAddExtracted = (extracted: WorkloadLine[]) => {
-    setWorkloads((prev) => [...prev, ...extracted]);
+  const processNextExtracted = (items: WorkloadLine[], currentList: WorkloadLine[]) => {
+    const nonDuplicates: WorkloadLine[] = [];
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      const match = findSimilarWorkload(item, [...currentList, ...nonDuplicates]);
+      if (match) {
+        if (nonDuplicates.length > 0) {
+          setWorkloads((prev) => [...prev, ...nonDuplicates]);
+        }
+        setPendingDuplicate(match);
+        setQueuedExtracted(items.slice(i + 1));
+        return;
+      }
+      nonDuplicates.push(item);
+    }
+    if (nonDuplicates.length > 0) {
+      setWorkloads((prev) => [...prev, ...nonDuplicates]);
+    }
+    setPendingDuplicate(null);
+    setQueuedExtracted([]);
     setFormBannerError('');
+  };
+
+  const handleAddExtracted = (extracted: WorkloadLine[]) => {
+    processNextExtracted(extracted, workloads);
+  };
+
+  const handleDuplicateDecision = (action: 'keep' | 'remove') => {
+    if (!pendingDuplicate) return;
+    let nextList = workloads;
+    if (action === 'keep') {
+      nextList = [...workloads, pendingDuplicate.candidate];
+      setWorkloads(nextList);
+    }
+    const remaining = queuedExtracted;
+    setPendingDuplicate(null);
+    setQueuedExtracted([]);
+    if (remaining.length > 0) {
+      processNextExtracted(remaining, nextList);
+    }
+  };
+
+  const handleMergeSave = (merged: WorkloadLine) => {
+    if (!pendingDuplicate) return;
+    const nextList = workloads.map((w) =>
+      w.id === pendingDuplicate.existing.id ? merged : w
+    );
+    setWorkloads(nextList);
+    const remaining = queuedExtracted;
+    setPendingDuplicate(null);
+    setQueuedExtracted([]);
+    if (remaining.length > 0) {
+      processNextExtracted(remaining, nextList);
+    }
   };
 
   const handleSaveProgress = async () => {
@@ -195,6 +251,44 @@ export function AnalyzePage() {
 
         {/* AI-Assisted Intake Section */}
         <AIWorkloadInput onAddExtracted={handleAddExtracted} />
+
+        {pendingDuplicate && (
+          <div
+            role="alert"
+            className="flex flex-col justify-between gap-3 rounded-[12px] border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950 sm:flex-row sm:items-center"
+          >
+            <div>
+              <p className="font-semibold">Possible duplicate workload detected</p>
+              <p className="mt-0.5 text-amber-900">
+                Resembles <span className="font-semibold">{pendingDuplicate.existing.label}</span>.{' '}
+                {pendingDuplicate.reason}
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleDuplicateDecision('keep')}
+                className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-medium text-amber-900 hover:bg-amber-100"
+              >
+                Keep Both
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDuplicateDecision('remove')}
+                className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-medium text-amber-900 hover:bg-amber-100"
+              >
+                Remove New
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsMergeModalOpen(true)}
+                className="rounded-lg bg-amber-700 px-3 py-1.5 font-medium text-white hover:bg-amber-800"
+              >
+                Merge
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Main Workload List Section */}
         <section className="space-y-4">
@@ -329,6 +423,18 @@ export function AnalyzePage() {
           </button>
         </div>
       </div>
+
+      {isMergeModalOpen && pendingDuplicate && (
+        <MergeWorkloadModal
+          existing={pendingDuplicate.existing}
+          incoming={pendingDuplicate.candidate}
+          onCancel={() => setIsMergeModalOpen(false)}
+          onMerge={(merged) => {
+            setIsMergeModalOpen(false);
+            handleMergeSave(merged);
+          }}
+        />
+      )}
     </main>
   );
 }

@@ -3,7 +3,7 @@ import { ArrowRight, TrendingDown, Layers, CheckCircle2 } from 'lucide-react';
 
 export function HeroSection() {
   return (
-    <section className="relative overflow-hidden border-b border-gray-200/80 bg-[#FAFAFA] py-16 sm:py-24">
+    <section className="relative overflow-hidden border-b border-gray-200/80 bg-[#FAFAFA] bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:20px_20px] py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left copy */}
@@ -51,6 +51,14 @@ export function HeroSection() {
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                 6 major providers modeled
               </span>
+              {/* Mini Model Switch Callout */}
+              <div className="mt-5 flex items-center justify-between rounded-[10px] border border-gray-100 bg-[#FAFAFA] px-3.5 py-2.5 text-xs">
+                <span className="text-gray-500">Top Recommendation</span>
+                <span className="font-medium text-[#111827]">
+                  GPT-4o <span className="text-gray-400">→</span>{' '}
+                  <span className="text-emerald-700">GPT-4o mini + Caching</span>
+                </span>
+              </div>
             </div>
           </div>
 
@@ -75,14 +83,14 @@ export function HeroSection() {
               <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="rounded-[10px] border border-gray-100 bg-[#FAFAFA] p-3.5">
                   <p className="text-xs text-gray-500">Monthly LLM Spend</p>
-                  <p className="mt-1 text-xl font-semibold tracking-tight text-[#111827]">
+                  <p className="mt-1 text-xl font-semibold tracking-tight tabular-nums text-[#111827]">
                     $12,450
                   </p>
                 </div>
                 <div className="rounded-[10px] border border-emerald-200/70 bg-emerald-50/50 p-3.5">
                   <p className="text-xs text-emerald-800">Potential Savings</p>
                   <div className="mt-1 flex items-baseline gap-1.5">
-                    <p className="text-xl font-semibold tracking-tight text-emerald-700">
+                    <p className="text-xl font-semibold tracking-tight tabular-nums text-emerald-700">
                       38%
                     </p>
                     <span className="inline-flex items-center text-xs font-medium text-emerald-600">
@@ -128,6 +136,14 @@ export function HeroSection() {
                     </div>
                   </div>
                 ))}
+              </div>
+              {/* Mini Model Switch Callout */}
+              <div className="mt-5 flex items-center justify-between rounded-[10px] border border-gray-100 bg-[#FAFAFA] px-3.5 py-2.5 text-xs">
+                <span className="text-gray-500">Top Recommendation</span>
+                <span className="font-medium text-[#111827]">
+                  GPT-4o <span className="text-gray-400">→</span>{' '}
+                  <span className="text-emerald-700">GPT-4o mini + Caching</span>
+                </span>
               </div>
             </div>
           </div>

@@ -40,7 +40,7 @@ export function MetricCard({
 
       <div className="mt-2.5 flex items-baseline gap-2.5">
         <span
-          className={`text-2xl font-semibold tracking-tight sm:text-3xl ${
+          className={`text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl ${
             isEmerald ? 'text-emerald-700' : 'text-[#111827]'
           }`}
         >

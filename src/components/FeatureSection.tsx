@@ -9,8 +9,18 @@ import {
   ShieldCheck,
   ChevronDown,
   ArrowRight,
+  ExternalLink,
 } from 'lucide-react';
 import { FAQS, PROVIDERS } from '../data/mockModels';
+
+const PROVIDER_PRICING_URLS: Record<string, string> = {
+  openai: 'https://openai.com/api/pricing/',
+  anthropic: 'https://www.anthropic.com/pricing',
+  google: 'https://ai.google.dev/gemini-api/docs/pricing',
+  mistral: 'https://mistral.ai/technology/#pricing',
+  deepseek: 'https://api-docs.deepseek.com/quick_start/pricing',
+  groq: 'https://groq.com/pricing/',
+};
 
 export function FeatureSection() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -79,12 +89,16 @@ export function FeatureSection() {
           </p>
           <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {PROVIDERS.map((provider) => (
-              <div
+              <a
                 key={provider.id}
-                className="flex items-center justify-center rounded-[10px] border border-gray-100 bg-[#FAFAFA] px-4 py-3 text-sm font-semibold tracking-tight text-gray-700"
+                href={PROVIDER_PRICING_URLS[provider.id] ?? '#'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center justify-center gap-1.5 rounded-[10px] border border-gray-100 bg-[#FAFAFA] px-4 py-3 text-sm font-semibold tracking-tight text-gray-700 transition-colors hover:border-gray-300 hover:bg-white hover:text-[#111827]"
               >
-                {provider.name}
-              </div>
+                <span>{provider.name}</span>
+                <ExternalLink className="h-3 w-3 text-gray-400 opacity-0 transition-opacity group-hover:opacity-100" />
+              </a>
             ))}
           </div>
         </div>
@@ -257,6 +271,61 @@ export function FeatureSection() {
                   <span className="font-mono font-medium text-emerald-800">$2,000</span>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Why TokenWise vs Alternatives */}
+      <section className="border-t border-gray-200/80 bg-[#FAFAFA] py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+              Built for Speed &amp; Clarity
+            </p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#111827]">
+              How TokenWise compares to existing approaches
+            </h2>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="rounded-[12px] border border-gray-200 bg-white p-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+                Manual Spreadsheets
+              </p>
+              <p className="mt-2 text-sm font-medium text-[#111827]">
+                Slow &amp; error-prone
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-gray-600">
+                Requires manually looking up rate cards across 6+ providers and easily
+                double-counts caching and batch discounts.
+              </p>
+            </div>
+
+            <div className="rounded-[12px] border border-gray-200 bg-white p-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+                Provider Dashboards
+              </p>
+              <p className="mt-2 text-sm font-medium text-[#111827]">
+                Single-vendor lock-in
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-gray-600">
+                Shows what you already spent with one vendor—never whether a cheaper
+                model from another provider fits your quality tier.
+              </p>
+            </div>
+
+            <div className="rounded-[12px] border border-emerald-200 bg-emerald-50/40 p-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+                TokenWise
+              </p>
+              <p className="mt-2 text-sm font-medium text-[#111827]">
+                Instant, multi-provider, zero-SDK
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-gray-700">
+                Models 6+ providers in 60 seconds with deterministic math, sequential
+                lever ordering, and shareable anonymized reports.
+              </p>
             </div>
           </div>
         </div>

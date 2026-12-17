@@ -1,96 +1,29 @@
 # TokenWise Build Log
 
-> **Note**: This workspace is not initialized as a Git repository, so exact per-day calendar dates and hours worked outside the current session require manual completion.
+> **Note**: Exact hours worked are marked `[Manual completion required]` where not recorded. Dates below are taken directly from `git log` and local workspace timestamps.
 
-# Day 1 – [Manual completion required]
+## 2026-12-16
 **Hours worked:** [Manual completion required]
 
 ### Work completed
-- Project scaffolding (Vite + React + TypeScript + Tailwind CSS v4).
-- Landing page (`/`) with hero preview, provider strip, optimization levers, and FAQ.
+- Initialized project (`85d98a3`, `a396355`): React 19, TypeScript, Vite 8, Tailwind CSS v4, Landing Page (`/`), Workload Analyzer (`/analyze`), Results Dashboard (`/results`), and Public Report (`/report/:id`).
+- Implemented deterministic cost engine (`src/utils/costEngine.ts`), centralized pricing (`src/data/pricing.ts`), `PRICING_SOURCES.md`, `MODEL_TIERS.md`, and unit tests.
+- Added Supabase PostgreSQL schema & RLS (`001_initial_schema.sql`, `002_security_hardening.sql`), `POST /api/ai/parse-workloads` (Gemini + Zod), and `POST /api/leads` (Supabase + Resend).
+- Added GitHub Actions CI (`.github/workflows/ci.yml`), `SECURITY.md`, `PERFORMANCE.md`, and engineering/entrepreneurial documentation.
 
-### Technical decisions
-- Selected Tailwind CSS v4 and Lucide React for a clean Stripe/Linear-inspired UI.
+### Bugs fixed
+- `6ec7b60`: Added SPA rewrite rule to `vercel.json` for `/analyze`, `/results`, and `/report/:id`.
+- `ddf0153`: Switched Gemini model to `gemini-3.5-flash-lite` and added `--env-file-if-exists=.env` to `npm start`.
+- `a47d027`: Mapped Gemini field aliases (`taskName`, `monthlyRequests`, `modelName`) before Zod validation.
+- `4c86732`: Guarded `report_id` UUID format in `api/leads.ts`.
 
-### Challenges
-- [Manual completion required]
-
-### Next steps
-- Build multi-step Workload Analyzer (`/analyze`).
-
-# Day 2 – [Manual completion required]
+## 2026-12-17
 **Hours worked:** [Manual completion required]
 
-### Work completed
-- Workload Analyzer (`/analyze`) with multi-line workload cards, validation, and `localStorage` persistence.
+### Work completed (uncommitted locally)
+- Simplified `/analyze` (`WorkloadCard.tsx`) with plain-English labels, helper text, live monthly cost preview, and collapsible **Advanced Optimization Settings**.
+- Added smart duplicate workload detection (`src/utils/duplicateDetection.ts`) and `MergeWorkloadModal.tsx`.
+- Added optional `phone` field to lead capture (`003_add_lead_phone.sql`, `leadSchema.ts`, `api/leads.ts`, `ResultsPage.tsx`).
 
-### Technical decisions
-- Separated workload types into `src/types/index.ts`.
-
-### Challenges
-- [Manual completion required]
-
-### Next steps
-- Build Results Dashboard (`/results`) and Public Report (`/report/:id`).
-
-# Day 3 – [Manual completion required]
-**Hours worked:** [Manual completion required]
-
-### Work completed
-- Results Dashboard (`/results`) with Recharts visualization, model comparison table, and Public Report (`/report/:id`).
-
-### Technical decisions
-- Created `PublicReportData` type to strictly exclude PII from public reports.
-
-### Challenges
-- [Manual completion required]
-
-### Next steps
-- Implement deterministic cost calculation engine.
-
-# Day 4 – [Manual completion required]
-**Hours worked:** [Manual completion required]
-
-### Work completed
-- Deterministic cost engine (`src/utils/costEngine.ts`), centralized pricing (`src/data/pricing.ts`), `PRICING_SOURCES.md`, `MODEL_TIERS.md`, and 10 unit tests.
-
-### Technical decisions
-- Applied optimizations sequentially to prevent double-counting.
-
-### Challenges
-- [Manual completion required]
-
-### Next steps
-- Integrate Supabase PostgreSQL and RLS.
-
-# Day 5 – [Manual completion required]
-**Hours worked:** [Manual completion required]
-
-### Work completed
-- Supabase schema & RLS (`001_initial_schema.sql`), `DATABASE.md`, and server-side endpoints (`/api/ai/parse-workloads` with Gemini + Zod, `/api/leads` with Resend).
-
-### Technical decisions
-- Kept `GEMINI_API_KEY`, `RESEND_API_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` strictly server-side.
-
-### Challenges
-- [Manual completion required]
-
-### Next steps
-- Security hardening, CI/CD, performance optimization, and documentation.
-
-# Day 6 – 2026-12-16
-**Hours worked:** [Manual completion required]
-
-### Work completed
-- Security hardening (`002_security_hardening.sql`, `vercel.json` CSP/headers, `SECURITY.md`).
-- GitHub Actions CI (`.github/workflows/ci.yml`), 26 passing unit/security tests, and route-level code splitting (`PERFORMANCE.md`).
-- Engineering documentation (`README.md`, `ARCHITECTURE.md`, `BUILD_LOG.md`, `RETRO.md`, `TESTS.md`).
-
-### Technical decisions
-- Used `React.lazy` to reduce initial JS bundle from `764.78 kB` to `271.43 kB`.
-
-### Challenges
-- Lighthouse CLI was not available in the sandboxed environment.
-
-### Next steps
-- Initialize Git repository, deploy to Vercel, and run Lighthouse audit.
+### Bugs fixed
+- Removed `.select('id').single()` from `api/leads.ts` insert so `leads` works without `SELECT` permissions.

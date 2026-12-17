@@ -7,6 +7,7 @@ export const LeadCaptureSchema = z.object({
     .toLowerCase()
     .email('Please enter a valid work email address.')
     .max(254),
+  phone: z.string().trim().max(30).optional().or(z.literal('')),
   companyName: z.string().trim().max(120).optional().or(z.literal('')),
   jobRole: z.string().trim().max(100).optional().or(z.literal('')),
   monthlySpendRange: z.string().trim().max(50).optional().or(z.literal('')),

@@ -10,7 +10,6 @@ export const PROVIDERS: { id: ProviderId; name: string }[] = [
   { id: 'mistral', name: 'Mistral' },
   { id: 'deepseek', name: 'DeepSeek' },
   { id: 'groq', name: 'Groq' },
-  { id: 'hosted', name: 'Hosted Open-Weight Model' },
 ];
 
 export const TASK_TYPES: TaskType[] = [

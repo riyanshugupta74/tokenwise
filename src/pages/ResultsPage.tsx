@@ -25,6 +25,7 @@ export function ResultsPage() {
 
   const [leadForm, setLeadForm] = useState<LeadCaptureData>({
     email: '',
+    phone: '',
     companyName: '',
     jobRole: '',
     monthlySpendRange: '',
@@ -175,6 +176,21 @@ export function ResultsPage() {
                       {leadError && (
                         <p className="mt-1 text-xs text-red-600">{leadError}</p>
                       )}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700">
+                        Phone number <span className="text-gray-400">(optional)</span>
+                      </label>
+                      <input
+                        type="tel"
+                        value={leadForm.phone ?? ''}
+                        onChange={(e) =>
+                          setLeadForm({ ...leadForm, phone: e.target.value })
+                        }
+                        placeholder="+1 555 010 9999"
+                        className="mt-1 w-full rounded-[10px] border border-gray-200 bg-[#FAFAFA] px-3 py-2 text-sm text-[#111827] focus:border-gray-400 focus:bg-white focus:outline-none"
+                      />
                     </div>
 
                     <div>

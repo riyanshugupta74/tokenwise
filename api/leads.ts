@@ -71,7 +71,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     });
   }
 
-  const { email, companyName, jobRole, monthlySpendRange, reportId, origin } =
+  const { email, phone, companyName, jobRole, monthlySpendRange, reportId, origin } =
     parsed.data;
 
   if (isDuplicateSubmission(email, reportId)) {
@@ -95,20 +95,18 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     typeof reportId === 'string' &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(reportId);
 
-  // Store lead in Supabase
-  const { data: leadRow, error: dbError } = await supabase
-    .from('leads')
-    .insert({
-      email,
-      company_name: companyName || null,
-      role: jobRole || null,
-      monthly_spend_range: monthlySpendRange || null,
-      report_id: isUuid ? reportId : null,
-    })
-    .select('id')
-    .single();
+  // Store lead in Supabase (insert-only; no .select() needed since leads has no public SELECT)
+  const { error: dbError } = await supabase.from('leads').insert({
+    email,
+    phone: phone || null,
+    company_name: companyName || null,
+    role: jobRole || null,
+    monthly_spend_range: monthlySpendRange || null,
+    report_id: isUuid ? reportId : null,
+  });
 
   if (dbError) {
+    console.error('Supabase leads insert error:', dbError.message);
     return res.status(500).json({
       error: 'Failed to save your request. Please try again.',
     });
@@ -154,7 +152,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
 
   return res.status(201).json({
-    id: leadRow.id,
+    id: 'saved',
     emailSent,
     message: emailSent
       ? 'Your optimization plan request was received and a confirmation email has been sent.'
