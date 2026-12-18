@@ -114,16 +114,35 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30_000);
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-3.5-flash-lite',
-      contents: `Extract workloads from this description:\n\n${sanitizedDescription}`,
-      config: {
-        systemInstruction: SYSTEM_PROMPT,
-        responseMimeType: 'application/json',
-        temperature: 0.1,
-        maxOutputTokens: 2048,
-      },
-    });
+    let response;
+    try {
+      response = await ai.models.generateContent({
+        model: 'gemini-3.5-flash-lite',
+        contents: `Extract workloads from this description:\n\n${sanitizedDescription}`,
+        config: {
+          systemInstruction: SYSTEM_PROMPT,
+          responseMimeType: 'application/json',
+          temperature: 0.1,
+          maxOutputTokens: 2048,
+        },
+      });
+    } catch (primaryErr: unknown) {
+      const msg = primaryErr instanceof Error ? primaryErr.message : '';
+      if (msg.includes('503') || msg.includes('UNAVAILABLE')) {
+        response = await ai.models.generateContent({
+          model: 'gemini-2.0-flash',
+          contents: `Extract workloads from this description:\n\n${sanitizedDescription}`,
+          config: {
+            systemInstruction: SYSTEM_PROMPT,
+            responseMimeType: 'application/json',
+            temperature: 0.1,
+            maxOutputTokens: 2048,
+          },
+        });
+      } else {
+        throw primaryErr;
+      }
+    }
 
     clearTimeout(timeout);
     dailySpend.usd += ESTIMATED_COST_PER_REQUEST_USD;
