@@ -88,9 +88,9 @@ export const AI_EXTRACTION_EXAMPLE_PROMPT =
 
 export const FAQS = [
   {
-    question: 'How does TokenWise work?',
+    question: 'How does ModelMint work?',
     answer:
-      'You describe your AI workloads or enter your current model usage, token volumes, and quality requirements. TokenWise models your monthly spend and identifies savings across model right-sizing, prompt caching, batch processing, intelligent routing, and committed capacity.',
+      'Describe your AI workloads or enter your current model usage, token volumes, and quality requirements. ModelMint models your monthly spend and identifies savings across model right-sizing, prompt caching, batch processing, intelligent routing, and committed capacity.',
   },
   {
     question: 'Is the analysis free?',
@@ -100,7 +100,7 @@ export const FAQS = [
   {
     question: 'How accurate are the savings estimates?',
     answer:
-      'In this frontend preview, all figures are illustrative mock estimates. In production, TokenWise uses live provider rate cards and empirical quality benchmarks tailored to your task type.',
+      'In this frontend preview, all figures are illustrative mock estimates. In production, ModelMint uses live provider rate cards and empirical quality benchmarks tailored to your task type.',
   },
   {
     question: 'Is my workload data stored?',
@@ -110,6 +110,6 @@ export const FAQS = [
   {
     question: 'Which LLM providers are supported?',
     answer:
-      'TokenWise models workloads across OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq.',
+      'ModelMint models workloads across OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq.',
   },
 ];

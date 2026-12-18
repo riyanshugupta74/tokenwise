@@ -14,7 +14,9 @@ let dailySpend = { date: new Date().toISOString().slice(0, 10), usd: 0 };
 const SYSTEM_PROMPT = `You are a strict JSON extraction engine for TokenWise, an LLM cost analyzer.
 Extract AI workloads from the user's plain-English description.
 Rules:
-1. Return ONLY valid JSON matching the schema. No markdown, no prose.
+1. Return ONLY valid JSON with key "workloads" (array of objects) and "clarificationQuestions" (array of strings). No markdown, no prose.
+Each workload object MUST use these exact keys:
+"label", "provider", "modelId", "requestsPerMonth", "avgInputTokens", "avgOutputTokens", "taskType", "qualityRequirement", "repeatedPrefixPct", "batchEligiblePct", "inferredFields".
 2. Never invent exact request volumes or token counts. If unknown, return null (never 0).
 3. Preserve explicitly supplied values.
 4. List every field you inferred or estimated in "inferredFields".
@@ -150,7 +152,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         ...obj,
         label: obj.label ?? obj.taskName ?? obj.name ?? 'AI Workload',
         modelId: obj.modelId ?? obj.modelName ?? obj.model ?? null,
-        requestsPerMonth: obj.requestsPerMonth ?? obj.monthlyRequests ?? null,
+        requestsPerMonth:
+          obj.requestsPerMonth ?? obj.monthlyRequests ?? obj.requests ?? null,
+        avgInputTokens: obj.avgInputTokens ?? obj.inputTokens ?? null,
+        avgOutputTokens: obj.avgOutputTokens ?? obj.outputTokens ?? null,
+        repeatedPrefixPct:
+          obj.repeatedPrefixPct ?? obj.repeatedInstructionsPct ?? null,
+        batchEligiblePct: obj.batchEligiblePct ?? obj.batchPct ?? null,
       };
     });
 

@@ -1,5 +1,6 @@
 import http from 'node:http';
 import aiHandler from './api/ai/parse-workloads.ts';
+import adviseHandler from './api/ai/advise-models.ts';
 import leadsHandler from './api/leads.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -80,7 +81,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (urlPath === '/api/ai/parse-workloads' || urlPath === '/api/leads') {
+  if (
+    urlPath === '/api/ai/parse-workloads' ||
+    urlPath === '/api/ai/advise-models' ||
+    urlPath === '/api/leads'
+  ) {
     try {
       const body = req.method === 'POST' ? await readJsonBody(req) : {};
       const apiReq = {
@@ -91,6 +96,8 @@ const server = http.createServer(async (req, res) => {
       const apiRes = createApiRes(res);
       if (urlPath === '/api/ai/parse-workloads') {
         await aiHandler(apiReq, apiRes);
+      } else if (urlPath === '/api/ai/advise-models') {
+        await adviseHandler(apiReq, apiRes);
       } else {
         await leadsHandler(apiReq, apiRes);
       }

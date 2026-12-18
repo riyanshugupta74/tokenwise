@@ -123,15 +123,15 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       const reportUrl =
         reportId && origin ? `${origin}/report/${reportId}` : null;
 
-      await resend.emails.send({
+      const { error: emailError } = await resend.emails.send({
         from: emailFrom,
         to: email,
-        subject: 'Your TokenWise AI Cost Optimization Report',
+        subject: 'Your ModelMint AI Cost Optimization Report',
         html: `
           <div style="font-family: Inter, -apple-system, sans-serif; color: #111827; max-width: 560px; margin: 0 auto; padding: 24px;">
-            <h2 style="margin: 0 0 12px; font-size: 20px;">TokenWise — AI Cost Optimization Report</h2>
+            <h2 style="margin: 0 0 12px; font-size: 20px;">ModelMint — AI Cost Optimization Report</h2>
             <p style="font-size: 14px; line-height: 1.6; color: #374151;">
-              Thank you for using TokenWise. We have received your request for a tailored AI cost optimization plan.
+              Thank you for using ModelMint. We have received your request for a tailored AI cost optimization plan.
             </p>
             ${
               reportUrl
@@ -144,8 +144,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
           </div>
         `,
       });
-      emailSent = true;
-    } catch {
+      if (emailError) {
+        console.error('Resend email error:', emailError);
+        emailSent = false;
+      } else {
+        emailSent = true;
+      }
+    } catch (emailErr) {
+      console.error('Resend email error:', emailErr);
       // Preserve saved lead; report emailSent: false so client can inform user safely
       emailSent = false;
     }

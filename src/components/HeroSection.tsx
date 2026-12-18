@@ -27,7 +27,7 @@ export function HeroSection() {
                 to="/analyze"
                 className="inline-flex items-center justify-center gap-2 rounded-[12px] bg-[#111827] px-6 py-3.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-gray-800"
               >
-                Analyze My AI Costs
+                Analyze AI Costs
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a

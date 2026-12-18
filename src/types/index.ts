@@ -40,10 +40,21 @@ export interface LLMModel {
   pricingAvailable: boolean;
   pricingSourceUrl: string;
   lastVerifiedDate: string;
+  status?: 'active' | 'deprecated';
+  contextWindowTokens?: number;
+  maxOutputTokens?: number;
   qualityTier: QualityTier;
   supportsCaching: boolean;
   supportsBatch: boolean;
   strengths: TaskType[];
+  contextWindow?: string;
+  responseQuality?: string;
+  speed?: string;
+  codingAbility?: string;
+  reasoning?: string;
+  multimodalSupport?: string;
+  structuredOutput?: boolean;
+  toolCalling?: boolean;
 }
 
 export interface WorkloadLine {
@@ -58,6 +69,7 @@ export interface WorkloadLine {
   qualityRequirement: QualityRequirement;
   repeatedPrefixPct: number; // 0-100
   batchEligiblePct: number; // 0-100
+  requiresMultimodal?: boolean;
   inferredFields?: (keyof WorkloadLine)[];
 }
 

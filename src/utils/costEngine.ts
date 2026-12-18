@@ -71,16 +71,36 @@ function isQualityCompatible(
   return true;
 }
 
+function isCapacityCompatible(model: LLMModel, workload: WorkloadLine): boolean {
+  if (model.status === 'deprecated') return false;
+  if (workload.requiresMultimodal) {
+    const mm = (model.multimodalSupport ?? '').toLowerCase();
+    if (!mm.includes('image') && !mm.includes('video') && !mm.includes('audio')) {
+      return false;
+    }
+  }
+  const totalTokens = workload.avgInputTokens + workload.avgOutputTokens;
+  if (model.contextWindowTokens !== undefined && totalTokens > model.contextWindowTokens) {
+    return false;
+  }
+  if (model.maxOutputTokens !== undefined && workload.avgOutputTokens > model.maxOutputTokens) {
+    return false;
+  }
+  return true;
+}
+
 export function recommendModelsForWorkload(
   workload: WorkloadLine,
   currentCost: number
 ): ModelRecommendationOption[] {
+  const currentModel = getModelPricingById(workload.modelId);
   const candidates = MODEL_PRICING.filter(
     (m) =>
       m.pricingAvailable &&
       m.inputPricePer1M !== null &&
       m.outputPricePer1M !== null &&
-      isQualityCompatible(m, workload.qualityRequirement)
+      isQualityCompatible(m, workload.qualityRequirement) &&
+      isCapacityCompatible(m, workload)
   );
 
   const scored = candidates
@@ -95,14 +115,21 @@ export function recommendModelsForWorkload(
       const savings = Math.max(0, currentCost - baseCost);
       const savingsPct = currentCost > 0 ? (savings / currentCost) * 100 : 0;
 
-      let reason = `Compatible with ${workload.qualityRequirement} quality for ${workload.taskType}.`;
+      const hasTaskStrength = model.strengths.includes(workload.taskType);
+      const hasToolParity = !currentModel?.toolCalling || Boolean(model.toolCalling);
+      const hasStructuredParity =
+        !currentModel?.structuredOutput || Boolean(model.structuredOutput);
+      const fitScore =
+        (hasTaskStrength ? 2 : 0) +
+        (hasToolParity ? 1 : 0) +
+        (hasStructuredParity ? 1 : 0);
+
+      let reason = `Matches ${workload.qualityRequirement} quality & capacity for ${workload.taskType}.`;
       if (model.id === workload.modelId) {
         reason = 'Current baseline model; optimize via caching and batching.';
-      } else if (model.qualityTier === 'Fast / Economy') {
-        reason = `Economy-tier model suited for ${workload.taskType} at ${Math.round(savingsPct)}% lower base token cost.`;
-      } else if (model.qualityTier === 'Balanced') {
-        reason = `Balanced-tier model with strong ${workload.taskType} performance and lower token rates.`;
-      } else {
+      } else if (hasTaskStrength && hasToolParity) {
+        reason = `Strong ${workload.taskType} & tool/structured parity with ${Math.round(savingsPct)}% lower cost.`;
+      } else if (model.qualityTier === 'Frontier') {
         reason = `Frontier-tier alternative with lower per-token pricing.`;
       }
 
@@ -113,10 +140,15 @@ export function recommendModelsForWorkload(
         savingsPct,
         reason,
         isTopPick: false,
+        fitScore,
       };
     })
-    .sort((a, b) => a.estimatedMonthlyCost - b.estimatedMonthlyCost)
-    .slice(0, 3);
+    .sort((a, b) => {
+      if (b.fitScore !== a.fitScore) return b.fitScore - a.fitScore;
+      return a.estimatedMonthlyCost - b.estimatedMonthlyCost;
+    })
+    .slice(0, 6)
+    .map(({ fitScore: _fitScore, ...rest }) => rest);
 
   if (scored.length > 0) {
     scored[0].isTopPick = true;

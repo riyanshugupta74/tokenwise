@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { CheckCircle2, ArrowLeftRight } from 'lucide-react';
 import type { WorkloadAnalysisLine } from '../types';
 import { formatCurrency } from '../utils/calculator';
 
@@ -9,9 +10,14 @@ interface ModelComparisonTableProps {
 
 export function ModelComparisonTable({ workloadResults }: ModelComparisonTableProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [showAll, setShowAll] = useState(false);
   const activeWorkload = workloadResults[selectedIndex] ?? workloadResults[0];
 
   if (!activeWorkload) return null;
+
+  const visibleOptions = showAll
+    ? activeWorkload.topOptions
+    : activeWorkload.topOptions.slice(0, 3);
 
   return (
     <div className="rounded-[14px] border border-gray-200 bg-white p-5 sm:p-6">
@@ -25,24 +31,35 @@ export function ModelComparisonTable({ workloadResults }: ModelComparisonTablePr
           </p>
         </div>
 
-        {workloadResults.length > 1 && (
-          <div className="flex flex-wrap gap-1.5">
-            {workloadResults.map((wl, idx) => (
-              <button
-                key={wl.workloadId}
-                type="button"
-                onClick={() => setSelectedIndex(idx)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                  idx === selectedIndex
-                    ? 'bg-[#111827] text-white'
-                    : 'border border-gray-200 bg-[#FAFAFA] text-gray-600 hover:bg-gray-100'
-                }`}
-              >
-                {wl.workloadLabel}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {workloadResults.length > 1 && (
+            <div className="flex flex-wrap gap-1.5">
+              {workloadResults.map((wl, idx) => (
+                <button
+                  key={wl.workloadId}
+                  type="button"
+                  onClick={() => setSelectedIndex(idx)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                    idx === selectedIndex
+                      ? 'bg-[#111827] text-white'
+                      : 'border border-gray-200 bg-[#FAFAFA] text-gray-600 hover:bg-gray-100'
+                  }`}
+                >
+                  {wl.workloadLabel}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <Link
+            to={`/compare-models?workloadId=${encodeURIComponent(activeWorkload.workloadId)}`}
+            state={{ workloadId: activeWorkload.workloadId }}
+            className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#111827] px-3.5 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-gray-800"
+          >
+            <ArrowLeftRight className="h-3.5 w-3.5 text-emerald-400" />
+            Compare Models
+          </Link>
+        </div>
       </div>
 
       <div className="mt-4 overflow-x-auto">
@@ -58,7 +75,7 @@ export function ModelComparisonTable({ workloadResults }: ModelComparisonTablePr
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {activeWorkload.topOptions.map((opt) => (
+            {visibleOptions.map((opt) => (
               <tr
                 key={opt.model.id}
                 className={opt.isTopPick ? 'bg-emerald-50/30' : 'hover:bg-gray-50/70'}
@@ -92,6 +109,20 @@ export function ModelComparisonTable({ workloadResults }: ModelComparisonTablePr
           </tbody>
         </table>
       </div>
+
+      {activeWorkload.topOptions.length > 3 && (
+        <div className="mt-4 flex justify-center border-t border-gray-100 pt-3">
+          <button
+            type="button"
+            onClick={() => setShowAll(!showAll)}
+            className="rounded-lg border border-gray-200 bg-[#FAFAFA] px-4 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100"
+          >
+            {showAll
+              ? 'Show top 3'
+              : `See all (${activeWorkload.topOptions.length})`}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

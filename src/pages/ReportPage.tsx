@@ -5,10 +5,10 @@ import {
   Check,
   ArrowRight,
   Shield,
-  Sparkles,
   FileX,
   Home,
 } from 'lucide-react';
+import { Logo } from '../components/Logo';
 import { ReportSummary } from '../components/ReportSummary';
 import { SAMPLE_WORKLOADS } from '../data/mockModels';
 import type { AnalysisResult, PublicReportData } from '../types';
@@ -76,8 +76,8 @@ export function ReportPage() {
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: 'TokenWise — AI Cost Optimization Report',
-          text: 'Check out this illustrative LLM cost optimization report on TokenWise.',
+          title: 'ModelMint — AI Cost Optimization Report',
+          text: 'Check out this illustrative LLM cost optimization report on ModelMint.',
           url: shareUrl,
         });
         return;
@@ -99,7 +99,7 @@ export function ReportPage() {
     shareUrl
   )}`;
   const xShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-    'Illustrative AI Cost Optimization Report from TokenWise'
+    'Illustrative AI Cost Optimization Report from ModelMint'
   )}&url=${encodeURIComponent(shareUrl)}`;
 
   if (!report) {
@@ -147,10 +147,8 @@ export function ReportPage() {
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111827]">
-                <span className="flex h-5 w-5 items-center justify-center rounded bg-[#111827] text-white">
-                  <Sparkles className="h-3 w-3 text-emerald-400" />
-                </span>
-                TokenWise
+                <Logo size="sm" />
+                ModelMint
               </div>
               <span className="text-gray-300">·</span>
               <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">

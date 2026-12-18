@@ -1,8 +1,13 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Mail, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Mail, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { ReportSummary } from '../components/ReportSummary';
+import {
+  getCachedPricingStatus,
+  refreshPricingCatalog,
+  type PricingStatus,
+} from '../services/pricingService';
 import type { AnalysisResult, LeadCaptureData, WorkloadLine } from '../types';
 import { runCostAnalysis } from '../utils/costEngine';
 
@@ -22,6 +27,15 @@ function loadAnalysisFromWorkloads(): (AnalysisResult & { hasUnavailablePricing?
 
 export function ResultsPage() {
   const [result] = useState<AnalysisResult | null>(loadAnalysisFromWorkloads);
+  const [pricingStatus, setPricingStatus] = useState<PricingStatus>(getCachedPricingStatus);
+  const [refreshingPricing, setRefreshingPricing] = useState(false);
+
+  const handleRefreshPricing = async () => {
+    setRefreshingPricing(true);
+    const updated = await refreshPricingCatalog();
+    setPricingStatus(updated);
+    setRefreshingPricing(false);
+  };
 
   const [leadForm, setLeadForm] = useState<LeadCaptureData>({
     email: '',
@@ -85,20 +99,34 @@ export function ResultsPage() {
               Illustrative estimate – mock pricing data
             </span>
             <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-[#111827] sm:text-3xl">
-              Your AI Cost Optimization Report
+              Cost Optimization Report
             </h1>
             <p className="mt-1 text-sm text-gray-600">
               Here&apos;s how much you could save by optimizing your AI workloads.
             </p>
           </div>
 
-          <Link
-            to="/analyze"
-            className="inline-flex w-fit items-center gap-1.5 rounded-[10px] border border-gray-200 bg-white px-4 py-2 text-xs font-medium text-gray-700 shadow-2xs hover:bg-gray-50"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Edit Workloads
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] text-gray-500">
+              Pricing verified: {pricingStatus.lastVerifiedDate}
+            </span>
+            <button
+              type="button"
+              onClick={handleRefreshPricing}
+              disabled={refreshingPricing}
+              className="inline-flex items-center gap-1.5 rounded-[10px] border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 shadow-2xs hover:bg-gray-50 disabled:opacity-60"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshingPricing ? 'animate-spin' : ''}`} />
+              Refresh Pricing
+            </button>
+            <Link
+              to="/analyze"
+              className="inline-flex w-fit items-center gap-1.5 rounded-[10px] border border-gray-200 bg-white px-4 py-2 text-xs font-medium text-gray-700 shadow-2xs hover:bg-gray-50"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Edit Workloads
+            </Link>
+          </div>
         </div>
 
         {/* Empty State */}

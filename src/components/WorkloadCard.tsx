@@ -327,6 +327,24 @@ export function WorkloadCard({
           <p className="mt-1 text-[11px] text-gray-500">
             Higher quality uses more capable, pricier models; Basic allows maximum cost savings.
           </p>
+
+          <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-gray-700">
+            <input
+              type="checkbox"
+              checked={Boolean(workload.requiresMultimodal)}
+              onChange={(e) =>
+                onChange({ ...workload, requiresMultimodal: e.target.checked })
+              }
+              className="h-4 w-4 rounded border-gray-300 accent-[#111827]"
+            />
+            Requires Image / Video / Audio input (excludes text-only models)
+          </label>
+          {workload.requiresMultimodal && (
+            <p className="mt-1 pl-6 text-[11px] text-blue-700">
+              Tip: Images, audio, and video use more input tokens than plain text—include
+              that token overhead in &quot;Average Information Sent to AI&quot; above.
+            </p>
+          )}
         </div>
       </div>
 

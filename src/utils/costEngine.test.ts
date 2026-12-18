@@ -131,3 +131,44 @@ test('10. Total savings never exceed current cost', () => {
   const res = runCostAnalysis([baseWorkload]);
   assert.ok(res.potentialMonthlySavings <= res.currentMonthlySpend);
 });
+
+test('11. Models with insufficient context window are never recommended', () => {
+  const longContextWl: WorkloadLine = {
+    ...baseWorkload,
+    avgInputTokens: 250000,
+    avgOutputTokens: 1000,
+    qualityRequirement: 'Basic',
+  };
+  const res = calculateWorkloadOptimization(longContextWl);
+  // gpt-4o-mini has 128K context window, so it must NOT be recommended for 251K tokens
+  const has128kModel = res.line.topOptions.some((o) => o.model.id === 'gpt-4o-mini');
+  assert.equal(has128kModel, false);
+});
+
+test('12. Multimodal checkbox changes eligible models while keeping current cost identical', () => {
+  const textWl: WorkloadLine = {
+    ...baseWorkload,
+    qualityRequirement: 'Basic',
+    requiresMultimodal: false,
+  };
+  const multimodalWl: WorkloadLine = {
+    ...textWl,
+    requiresMultimodal: true,
+  };
+
+  const textRes = calculateWorkloadOptimization(textWl);
+  const mmRes = calculateWorkloadOptimization(multimodalWl);
+
+  // Current monthly cost must remain identical
+  assert.equal(textRes.line.currentMonthlyCost, mmRes.line.currentMonthlyCost);
+
+  // Text-only models must be excluded when requiresMultimodal is true
+  const mmIds = mmRes.line.topOptions.map((o) => o.model.id);
+  assert.equal(mmIds.includes('deepseek-v3'), false);
+  assert.equal(mmIds.includes('mistral-small'), false);
+  assert.equal(mmIds.includes('llama-3-3-70b-groq'), false);
+
+  // Annual savings = monthly savings * 12
+  const fullRes = runCostAnalysis([multimodalWl]);
+  assert.equal(fullRes.annualSavings, fullRes.potentialMonthlySavings * 12);
+});

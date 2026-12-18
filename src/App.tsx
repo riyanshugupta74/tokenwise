@@ -15,6 +15,12 @@ const ResultsPage = lazy(() =>
 const ReportPage = lazy(() =>
   import('./pages/ReportPage').then((m) => ({ default: m.ReportPage }))
 );
+const CompareModelsPage = lazy(() =>
+  import('./pages/CompareModelsPage').then((m) => ({ default: m.CompareModelsPage }))
+);
+const AdvisorPage = lazy(() =>
+  import('./pages/AdvisorPage').then((m) => ({ default: m.AdvisorPage }))
+);
 
 function PageFallback() {
   return (
@@ -41,6 +47,8 @@ export function App() {
               <Route path="/" element={<LandingPage />} />
               <Route path="/analyze" element={<AnalyzePage />} />
               <Route path="/results" element={<ResultsPage />} />
+              <Route path="/compare-models" element={<CompareModelsPage />} />
+              <Route path="/advisor" element={<AdvisorPage />} />
               <Route path="/report/:id" element={<ReportPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

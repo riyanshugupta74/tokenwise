@@ -28,21 +28,21 @@ export function FeatureSection() {
   const steps = [
     {
       num: '01',
-      title: 'Describe your AI workload',
+      title: 'Tell us what you’re running',
       description:
-        'Paste a plain-English description of your AI features or enter your monthly request volume, token sizes, and quality needs.',
+        'Describe your AI features in plain English or plug in your monthly requests, token sizes, and quality bar.',
     },
     {
       num: '02',
-      title: 'Analyze your model costs',
+      title: 'See where your budget goes',
       description:
-        'We map your workloads against frontier, balanced, and economy models across 6 major LLM providers.',
+        'We check your current spend against real rate cards across 6 providers—no SDKs or API keys needed.',
     },
     {
       num: '03',
-      title: 'Discover optimization opportunities',
+      title: 'Cut waste without hurting quality',
       description:
-        'Get a clear breakdown of savings from model downgrades, prompt caching, batch pricing, routing, and committed capacity.',
+        'Get a clear breakdown of what to switch, what to cache, and what can move to cheaper batch endpoints.',
     },
   ];
 
@@ -145,7 +145,7 @@ export function FeatureSection() {
               Optimization Levers
             </p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#111827] sm:text-3xl">
-              Five ways TokenWise cuts your AI bill
+              Five ways ModelMint cuts your AI bill
             </h2>
           </div>
 
@@ -184,7 +184,7 @@ export function FeatureSection() {
                 to="/analyze"
                 className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-400 hover:text-emerald-300"
               >
-                Analyze my LLM costs
+                Analyze LLM costs
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -201,7 +201,7 @@ export function FeatureSection() {
                 Illustrative Example
               </p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#111827] sm:text-3xl">
-                Before &amp; after optimization
+                Before &amp; After optimization
               </h2>
             </div>
             <span className="inline-flex w-fit rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
@@ -214,7 +214,7 @@ export function FeatureSection() {
             <div className="rounded-[12px] border border-gray-200 bg-white p-6">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                  Before TokenWise
+                  Before ModelMint
                 </span>
                 <span className="font-mono text-lg font-semibold text-[#111827]">
                   $12,450 / mo
@@ -240,7 +240,7 @@ export function FeatureSection() {
             <div className="rounded-[12px] border border-emerald-200 bg-emerald-50/30 p-6">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-                  After TokenWise
+                  After ModelMint
                 </span>
                 <div className="text-right">
                   <span className="font-mono text-lg font-semibold text-emerald-700">
@@ -276,7 +276,7 @@ export function FeatureSection() {
         </div>
       </section>
 
-      {/* Why TokenWise vs Alternatives */}
+      {/* Why ModelMint vs Alternatives */}
       <section className="border-t border-gray-200/80 bg-[#FAFAFA] py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
@@ -284,7 +284,7 @@ export function FeatureSection() {
               Built for Speed &amp; Clarity
             </p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#111827]">
-              How TokenWise compares to existing approaches
+              How ModelMint compares to existing approaches
             </h2>
           </div>
 
@@ -317,7 +317,7 @@ export function FeatureSection() {
 
             <div className="rounded-[12px] border border-emerald-200 bg-emerald-50/40 p-5">
               <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-                TokenWise
+                ModelMint
               </p>
               <p className="mt-2 text-sm font-medium text-[#111827]">
                 Instant, multi-provider, zero-SDK
