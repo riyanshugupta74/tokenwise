@@ -13,6 +13,7 @@ export const LeadCaptureSchema = z.object({
   monthlySpendRange: z.string().trim().max(50).optional().or(z.literal('')),
   reportId: z.string().trim().max(100).optional().or(z.literal('')),
   origin: z.string().url().optional(),
+  reportCsv: z.string().max(100_000).optional(),
 });
 
 export type LeadCaptureInput = z.infer<typeof LeadCaptureSchema>;

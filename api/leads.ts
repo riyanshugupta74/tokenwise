@@ -71,7 +71,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     });
   }
 
-  const { email, phone, companyName, jobRole, monthlySpendRange, reportId, origin } =
+  const { email, phone, companyName, jobRole, monthlySpendRange, reportId, origin, reportCsv } =
     parsed.data;
 
   if (isDuplicateSubmission(email, reportId)) {
@@ -128,6 +128,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         from: emailFrom,
         to: email,
         subject: 'Your TokenWise AI Cost Optimization Report',
+        attachments: reportCsv
+          ? [
+              {
+                filename: 'tokenwise-optimization-report.csv',
+                content: Buffer.from(reportCsv, 'utf8'),
+              },
+            ]
+          : undefined,
         html: `
           <div style="font-family: Inter, -apple-system, sans-serif; color: #111827; max-width: 560px; margin: 0 auto; padding: 24px;">
             <h2 style="margin: 0 0 12px; font-size: 20px;">TokenWise — AI Cost Optimization Report</h2>

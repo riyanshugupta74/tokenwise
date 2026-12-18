@@ -25,6 +25,40 @@ function loadAnalysisFromWorkloads(): (AnalysisResult & { hasUnavailablePricing?
   }
 }
 
+function buildReportCsv(res: AnalysisResult): string {
+  const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+  const lines: string[] = [
+    'Section,Metric / Workload,Current Model,Recommended Model,Current Monthly ($),Optimized Monthly ($),Monthly Savings ($),Annual Savings ($)',
+    [
+      'Summary',
+      'Total Portfolio',
+      '-',
+      '-',
+      res.currentMonthlySpend.toFixed(2),
+      res.optimizedMonthlySpend.toFixed(2),
+      res.potentialMonthlySavings.toFixed(2),
+      res.annualSavings.toFixed(2),
+    ]
+      .map(esc)
+      .join(','),
+    ...res.workloadResults.map((wl) =>
+      [
+        'Workload',
+        wl.workloadLabel,
+        `${wl.currentModel.providerName} ${wl.currentModel.name}`,
+        `${wl.recommendedModel.providerName} ${wl.recommendedModel.name}`,
+        wl.currentMonthlyCost.toFixed(2),
+        wl.optimizedMonthlyCost.toFixed(2),
+        wl.monthlySavings.toFixed(2),
+        (wl.monthlySavings * 12).toFixed(2),
+      ]
+        .map(esc)
+        .join(',')
+    ),
+  ];
+  return lines.join('\n');
+}
+
 export function ResultsPage() {
   const [result] = useState<AnalysisResult | null>(loadAnalysisFromWorkloads);
   const [pricingStatus, setPricingStatus] = useState<PricingStatus>(getCachedPricingStatus);
@@ -68,6 +102,7 @@ export function ResultsPage() {
           ...leadForm,
           reportId: result?.id,
           origin: window.location.origin,
+          reportCsv: result ? buildReportCsv(result) : undefined,
         }),
       });
       const data = await response.json();
