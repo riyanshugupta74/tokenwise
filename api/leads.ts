@@ -120,8 +120,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (resendKey) {
     try {
       const resend = new Resend(resendKey);
-      const reportUrl =
-        reportId && origin ? `${origin}/report/${reportId}` : null;
+      const reportUrl = origin
+        ? `${origin}/report/${isUuid ? reportId : 'demo-report'}`
+        : null;
 
       const { error: emailError } = await resend.emails.send({
         from: emailFrom,
