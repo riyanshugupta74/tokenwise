@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Logo } from './Logo';
+import { Sparkles } from 'lucide-react';
 
 export function Footer() {
   return (
@@ -8,8 +8,10 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div className="col-span-1 md:col-span-2">
             <Link to="/" className="flex items-center gap-2">
-              <Logo size="sm" />
-              <span className="text-sm font-semibold text-[#111827]">ModelMint</span>
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#111827] text-white">
+                <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+              </div>
+              <span className="text-sm font-semibold text-[#111827]">TokenWise</span>
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-gray-500">
               LLM cost intelligence for engineering and finance teams. Right-size models,
@@ -64,7 +66,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <a href="mailto:hello@modelmint.example" className="hover:text-[#111827]">
+                <a href="mailto:hello@tokenwise.example" className="hover:text-[#111827]">
                   Contact
                 </a>
               </li>
@@ -79,7 +81,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-gray-100 pt-6 sm:flex-row sm:items-center">
           <p className="text-xs text-gray-400">
-            © 2026 ModelMint. Built for modern AI infrastructure teams.
+            © 2026 TokenWise. Built for modern AI infrastructure teams.
           </p>
           <p className="text-xs text-gray-400">
             Illustrative UI prototype · No live API calls
